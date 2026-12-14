@@ -1,6 +1,6 @@
 import "./style.css";
 import { consensus as calcConsensus, px, shortAddr, usd, type Consensus, type Position, type Whale } from "./lib";
-import { BUILDER, BUILDER_FEE, connect, enableTrading, getMeta, getPositions, hasWallet, marketClose, marketOpen, session, tradingStatus } from "./trade";
+import { BUILDER, BUILDER_FEE, connect, info, enableTrading, getMeta, getPositions, hasWallet, marketClose, marketOpen, session, tradingStatus } from "./trade";
 
 type Data = { updatedAt: string; whales: Whale[]; consensus: Consensus[] };
 type Alert = { address: string; coin: string; kind: string; side: string; usd: number; px: number; at: string };
@@ -39,7 +39,8 @@ function posChips(ps: Position[] = [], n = 3) {
 
 function renderWhales() {
   if (!data) return;
-  const rows = data.whales.map((w, i) => `
+  const list = [...data.whales].sort((a, b) => Number((b.positions?.length ?? 0) > 0) - Number((a.positions?.length ?? 0) > 0));
+  const rows = list.map((w, i) => `
     <tr data-w="${w.address}">
       <td class="muted">${i + 1}</td>
       <td><a href="?w=${w.address}" class="addr">${esc(w.name || shortAddr(w.address))}</a></td>
@@ -155,8 +156,9 @@ async function mirrorDialog(p: Position, whale: string) {
   dlg.innerHTML = `
     <h3>Mirror ${isLong ? "LONG" : "SHORT"} ${esc(p.coin)}</h3>
     <p class="muted">Whale ${shortAddr(whale)}: ${usd(p.positionValue)} at ${px(p.entryPx)}, ${p.leverage}x</p>
+    <p class="small" id="m-px">Checking price…</p>
     <label>Your size (USD notional)<input id="m-usd" type="number" min="11" step="1" value="100"></label>
-    <label>Leverage <b id="m-levv">${Math.min(p.leverage, maxLev)}x</b><input id="m-lev" type="range" min="1" max="${maxLev}" value="${Math.min(p.leverage, maxLev)}"></label>
+    <label>Leverage <b id="m-levv">${Math.min(p.leverage, 5, maxLev)}x</b><input id="m-lev" type="range" min="1" max="${maxLev}" value="${Math.min(p.leverage, 5, maxLev)}"></label>
     <p class="muted small" id="m-cost"></p>
     <label class="chk"><input type="checkbox" id="m-terms"> I understand this is not financial advice, I can lose my whole margin, and I am not a resident of the US or another restricted region.</label>
     <div class="row"><button class="btn ghost" id="m-cancel">Cancel</button><button class="btn ${isLong ? "long" : "short"}" id="m-go">Connect wallet</button></div>`;
@@ -180,6 +182,11 @@ async function mirrorDialog(p: Position, whale: string) {
     go.textContent = st.agent && st.builder ? `Mirror ${isLong ? "long" : "short"}` : "Enable one-click trading";
   };
   usdIn.oninput = update; levIn.oninput = update; update(); setLabel();
+  info.allMids().then((m: any) => {
+    const now = Number(m[p.coin]);
+    const move = ((now - p.entryPx) / p.entryPx) * (isLong ? 1 : -1) * 100;
+    dlg.querySelector("#m-px")!.innerHTML = `Price now <b>${px(now)}</b> vs whale entry ${px(p.entryPx)}: the whale is already <b class="${move >= 0 ? "up" : "down"}">${move >= 0 ? "+" : ""}${move.toFixed(1)}%</b> on price. You would enter at today's price.`;
+  }).catch(() => {});
   dlg.querySelector<HTMLButtonElement>("#m-cancel")!.onclick = () => { dlg.close(); dlg.remove(); };
   go.onclick = async () => {
     go.disabled = true;
