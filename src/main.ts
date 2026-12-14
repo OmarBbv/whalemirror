@@ -43,7 +43,7 @@ function renderWhales() {
   const rows = list.map((w, i) => `
     <tr data-w="${w.address}">
       <td class="muted">${i + 1}</td>
-      <td><a href="?w=${w.address}" class="addr">${esc(w.name || shortAddr(w.address))}</a></td>
+      <td><a href="w/${w.address}/" class="addr">${esc(w.name || shortAddr(w.address))}</a></td>
       <td class="${cls(w.pnlMonth)}">${usd(w.pnlMonth)}</td>
       <td class="${cls(w.roiMonth)}">${(w.roiMonth * 100).toFixed(1)}%</td>
       <td class="${cls(w.pnlWeek)}">${usd(w.pnlWeek)}</td>
