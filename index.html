@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WhaleMirror · Copy Hyperliquid whales in one click</title>
+  <meta name="description" content="See the most profitable Hyperliquid traders, their live positions and big moves, and mirror any trade with your own wallet. Non-custodial." />
+  <meta property="og:title" content="WhaleMirror · Copy Hyperliquid whales" />
+  <meta property="og:description" content="Live positions of the top Hyperliquid traders. Mirror a trade in one click, non-custodial." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>" />
+</head>
+<body>
+  <header>
+    <div class="brand">🐋 <b>WhaleMirror</b> <span class="tag">beta</span></div>
+    <nav class="tabs">
+      <button data-t="whales" class="on">Top whales</button>
+      <button data-t="consensus">Whale consensus</button>
+      <button data-t="moves">Live moves</button>
+      <button data-t="mine">My positions</button>
+    </nav>
+    <button class="btn" id="connect">Connect wallet</button>
+  </header>
+  <main>
+    <p id="updated" class="muted small"></p>
+    <div id="view"><p class="muted">Loading whales…</p></div>
+  </main>
+  <footer>
+    <p><b>Non-custodial.</b> Trades go straight to Hyperliquid from your browser. You sign two approvals once: a trading key that stays in this browser and <b>cannot withdraw</b>, and a fee cap. Fee: <span id="feeinfo"></span>.</p>
+    <p>Not financial advice. Copying a trader does not copy their results: they may have entered at a better price, hedge elsewhere, or exit before you do. Leverage can lose your whole margin. Not available to US persons or residents of restricted regions. Unofficial; not affiliated with Hyperliquid.</p>
+    <p><a href="https://t.me/whalemirror_hl" target="_blank" rel="noopener">Telegram alerts</a> · Data: Hyperliquid public API</p>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
