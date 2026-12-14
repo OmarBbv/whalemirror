@@ -72,7 +72,7 @@ if (token && chat && changes.length) {
 
 // ---------- SEO: one static page per whale + sitemap ----------
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const pageCss = "body{margin:0;background:#0b0f14;color:#e6edf3;font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}main{max-width:900px;margin:0 auto;padding:24px}a{color:#3ea6ff}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:8px;border-bottom:1px solid #1f2937;text-align:left}.up{color:#2ecc71}.down{color:#ff5c5c}.btn{display:inline-block;background:#3ea6ff;color:#001;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}.muted{color:#8b98a5}";
+const pageCss = "body{margin:0;background:#0b0f14;color:#e6edf3;font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}main{max-width:900px;margin:0 auto;padding:24px}a{color:#3ea6ff}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:8px;border-bottom:1px solid #1f2937;text-align:left}.up{color:#2ecc71}.down{color:#ff5c5c}.btn{display:inline-block;background:#3ea6ff;color:#001;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}.muted{color:#8b98a5}h1,.muted{overflow-wrap:anywhere}.wrap{overflow-x:auto}@media(max-width:600px){main{padding:16px}h1{font-size:22px}td,th{padding:6px;font-size:13px}}";
 const urls = [SITE];
 await mkdir("public/w", { recursive: true });
 for (const w of whales) {
@@ -90,7 +90,7 @@ for (const w of whales) {
 <p class="muted">${w.address} · snapshot ${now.slice(0, 16).replace("T", " ")} UTC</p>
 <p>30d PnL <b class="${w.pnlMonth >= 0 ? "up" : "down"}">${usd(w.pnlMonth)}</b> · 30d ROI ${(w.roiMonth * 100).toFixed(1)}% · all-time PnL ${usd(w.pnlAllTime)} · account ${usd(w.accountValue)}</p>
 <p><a class="btn" href="../../?w=${w.address}">See live positions and mirror a trade →</a></p>
-<h2>Open positions</h2>${rows ? `<table><tr><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Leverage</th><th>uPnL</th></tr>${rows}</table>` : "<p>No open positions right now.</p>"}
+<h2>Open positions</h2>${rows ? `<div class="wrap"><table><tr><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Leverage</th><th>uPnL</th></tr>${rows}</table></div>` : "<p>No open positions right now.</p>"}
 <p class="muted">Data from Hyperliquid's public API. Not financial advice. <a href="https://t.me/whalemirror_hl">Telegram alerts</a></p></main></body></html>`;
   await mkdir(`public/w/${w.address}`, { recursive: true });
   await writeFile(`public/w/${w.address}/index.html`, html);

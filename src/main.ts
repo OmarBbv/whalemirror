@@ -42,13 +42,13 @@ function renderWhales() {
   const list = [...data.whales].sort((a, b) => Number((b.positions?.length ?? 0) > 0) - Number((a.positions?.length ?? 0) > 0));
   const rows = list.map((w, i) => `
     <tr data-w="${w.address}">
-      <td class="muted">${i + 1}</td>
-      <td><a href="w/${w.address}/" class="addr">${esc(w.name || shortAddr(w.address))}</a></td>
+      <td class="muted rank">${i + 1}</td>
+      <td class="span2 name"><a href="w/${w.address}/" class="addr">${esc(w.name || shortAddr(w.address))}</a></td>
       <td class="${cls(w.pnlMonth)}">${usd(w.pnlMonth)}</td>
       <td class="${cls(w.roiMonth)}">${(w.roiMonth * 100).toFixed(1)}%</td>
       <td class="${cls(w.pnlWeek)}">${usd(w.pnlWeek)}</td>
       <td>${usd(w.accountValue)}</td>
-      <td class="chips">${posChips(w.positions)}</td>
+      <td class="chips span2">${posChips(w.positions)}</td>
     </tr>`).join("");
   $("#view").innerHTML = `
     <p class="lead">The ${data.whales.length} most profitable Hyperliquid traders of the last 30 days (accounts over $250K). Open one to see their live positions and mirror a trade with your own wallet.</p>
@@ -106,11 +106,11 @@ async function renderMine() {
 function positionsTable(ps: Position[], action: "mirror" | "close") {
   if (!ps.length) return `<p class="muted">No open positions.</p>`;
   return `<div class="tablewrap"><table class="grid"><thead><tr><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Lev</th><th>uPnL</th><th>Liq.</th><th></th></tr></thead><tbody>
-  ${ps.map((p, i) => `<tr><td><b>${esc(p.coin)}</b></td><td class="${p.szi > 0 ? "up" : "down"}">${p.szi > 0 ? "LONG" : "SHORT"}</td>
+  ${ps.map((p, i) => `<tr><td class="name"><b>${esc(p.coin)}</b></td><td class="${p.szi > 0 ? "up" : "down"}">${p.szi > 0 ? "LONG" : "SHORT"}</td>
     <td>${usd(p.positionValue)}</td><td>${px(p.entryPx)}</td><td>${p.leverage}x</td>
     <td class="${cls(p.unrealizedPnl)}">${usd(p.unrealizedPnl)} <span class="muted">(${(p.returnOnEquity * 100).toFixed(0)}%)</span></td>
     <td>${p.liquidationPx ? px(p.liquidationPx) : "–"}</td>
-    <td><button class="btn sm ${action === "close" ? "ghost" : ""}" data-i="${i}">${action === "close" ? "Close" : "Mirror"}</button></td></tr>`).join("")}
+    <td class="span2 act"><button class="btn sm ${action === "close" ? "ghost" : ""}" data-i="${i}">${action === "close" ? "Close" : "Mirror"}</button></td></tr>`).join("")}
   </tbody></table></div>`;
 }
 
@@ -130,7 +130,7 @@ function bindPositionButtons(ps: Position[], action: "mirror" | "close", whale?:
 async function openWhale(addr: string) {
   history.replaceState(null, "", `?w=${addr}`);
   const w = data?.whales.find((x) => x.address === addr);
-  $("#view").innerHTML = `<p><a href="./" id="back">← All whales</a></p><h2 class="addr">${esc(w?.name || addr)}</h2>
+  $("#view").innerHTML = `<p><a href="./" id="back">← All whales</a></p><h2 class="addr whale-title">${esc(w?.name || addr)}</h2>
     ${w ? `<p class="stats"><span>30d PnL <b class="${cls(w.pnlMonth)}">${usd(w.pnlMonth)}</b></span><span>30d ROI <b class="${cls(w.roiMonth)}">${(w.roiMonth * 100).toFixed(1)}%</b></span><span>All-time PnL <b class="${cls(w.pnlAllTime)}">${usd(w.pnlAllTime)}</b></span></p>` : ""}
     <p class="muted"><a href="https://app.hyperliquid.xyz/explorer/address/${addr}" target="_blank" rel="noopener">View on explorer ↗</a></p>
     <div id="wpos"><p class="muted">Loading live positions…</p></div>`;
@@ -233,7 +233,16 @@ function show(t: string) {
   else renderMine();
 }
 
+// Copy table headers onto cells so tables can render as cards on phones.
+function labelCells() {
+  document.querySelectorAll<HTMLTableElement>("table.grid").forEach((t) => {
+    const hs = [...t.querySelectorAll("thead th")].map((h) => h.textContent || "");
+    t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => td.setAttribute("data-label", hs[i] || "")));
+  });
+}
+
 async function init() {
+  new MutationObserver(labelCells).observe($("#view"), { childList: true, subtree: true });
   document.querySelectorAll<HTMLButtonElement>(".tabs button").forEach((b) => (b.onclick = () => { history.replaceState(null, "", "./"); show(b.dataset.t!); }));
   $("#connect").onclick = () => doConnect();
   if (!hasWallet()) $("#connect").title = "Install Rabby or MetaMask to trade";
