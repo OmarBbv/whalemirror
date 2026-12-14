@@ -28,7 +28,7 @@ jobs:
         run: npm run data
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHANNEL: ${{ vars.TG_CHANNEL }}
+          TG_CHANNEL: ${{ vars.TG_CHANNEL || '@whalemirror_hl' }}
       - name: Build site
         run: npm run build
         env:
